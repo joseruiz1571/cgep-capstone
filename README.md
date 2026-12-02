@@ -6,6 +6,14 @@
 
 See [`WRITEUP.md`](WRITEUP.md) for full design decisions, gap mapping, and trade-offs.
 
+## What this is
+
+My capstone for the GRC Engineering Club's CGE-P course. It starts from the club's [starter](https://github.com/GRCEngClub/cgep-app-starter): a small patient intake API on AWS (API Gateway, Lambda, DynamoDB, S3) that ships with eight deliberate compliance gaps.
+
+**In plain words.** I closed all eight gaps in Terraform, wrote five Rego policies with 17 tests so the most material gaps cannot come back unnoticed, and built a five-step pipeline that plans, gates, applies, signs the evidence with Cosign, and stores it in an S3 bucket under Object Lock. The work is mapped to CMMC Level 2 with HIPAA and SOC 2 cross-walks and described in an OSCAL component definition.
+
+**What is mine.** `terraform/governance.tf`, `terraform/hardening_override.tf`, `terraform/backend.tf`, `policies/`, `.github/workflows/grc-gate.yml`, `oscal/` and `WRITEUP.md`. The starter's `main.tf`, `variables.tf` and `outputs.tf` are unmodified.
+
 ---
 
 ## Grader verification
