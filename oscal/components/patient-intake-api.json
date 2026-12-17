@@ -69,15 +69,15 @@
           {
             "uuid": "29848c1e-99ab-4544-877c-72f0cf6e222a",
             "control-id": "3.13.1",
-            "description": "GAP-05 + GAP-08: Lambda placed in private VPC subnets with dedicated security group. WAF WebACL with AWS Common Rules + IP rate limit (500/5min). API Gateway throttle: 50 req/s, burst 100.",
+            "description": "GAP-05 + GAP-08: Lambda placed in private VPC subnets with dedicated security group. WAF WebACL with AWS Common Rules + IP rate limit (500/5min) is defined but not attached, because AWS WAF does not support API Gateway HTTP APIs; that part of GAP-08 is open. API Gateway throttle: 50 req/s, burst 100.",
             "props": [
               {"name": "terraform-resource", "value": "aws_security_group.lambda", "remarks": "No inbound, HTTPS-only egress (GAP-05)"},
               {"name": "terraform-resource", "value": "aws_lambda_function.intake (hardening_override.tf)", "remarks": "VPC config: private subnets + SG (GAP-05)"},
-              {"name": "terraform-resource", "value": "aws_wafv2_web_acl.intake", "remarks": "WAF: Common Rule Set + rate limit (GAP-08)"},
+              {"name": "terraform-resource", "value": "aws_wafv2_web_acl.intake", "remarks": "WAF: Common Rule Set + rate limit, defined but not associated with the API (GAP-08, open part)"},
               {"name": "hipaa-cross", "value": "164.312(e)(1)"},
               {"name": "soc2-cross", "value": "CC6.6"},
-              {"name": "gap-closed", "value": "GAP-05 GAP-08"},
-              {"name": "implementation-status", "value": "implemented"}
+              {"name": "gap-closed", "value": "GAP-05"},
+              {"name": "implementation-status", "value": "partial"}
             ],
             "links": [{"href": "#evidence-bundle-resource", "rel": "evidence"}]
           },

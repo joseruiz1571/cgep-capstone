@@ -438,9 +438,8 @@ resource "aws_wafv2_web_acl" "intake" {
   tags = { Gap = "GAP-08" }
 }
 
-# NOTE: WAFv2 association with HTTP API v2 stages is not supported via
-# Terraform (stage ARN omits account ID). WAF is created and ready;
-# associate manually or add ALB/CloudFront in production.
+# NOTE: AWS WAF does not support API Gateway HTTP APIs, so this WebACL is
+# not attached. Use a REST API, or put CloudFront or an ALB in front.
 
 ######################################################################
 # Outputs
