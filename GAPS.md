@@ -1,5 +1,7 @@
 # The Gaps
 
+> From the [course starter](https://github.com/GRCEngClub/cgep-app-starter), kept as written. My response is in [WRITEUP.md](WRITEUP.md).
+
 This starter ships eight named, intentional compliance gaps. Your capstone's policy suite, baseline overrides, and OSCAL component must address them.
 
 You don't have to fix all eight to pass. You **do** have to write **at least five** Rego policies that detect the most material ones, and your OSCAL must explain how your controlled system closes them.

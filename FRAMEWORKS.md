@@ -1,5 +1,7 @@
 # Framework mapping primer
 
+> From the [course starter](https://github.com/GRCEngClub/cgep-app-starter), kept as written. My response is in [WRITEUP.md](WRITEUP.md).
+
 Your capstone must declare and defend a primary compliance framework. Pick one. Map every policy to at least one control from it. The OSCAL component cites that framework's catalog.
 
 The three options below are all defensible for this workload. None is "right." Your write-up explains why your choice fits Acme's situation.

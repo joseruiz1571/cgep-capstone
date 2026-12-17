@@ -1,14 +1,29 @@
-# cgep-capstone — Acme Health Patient Intake API
+# Certified GRC Engineer capstone: governing an AWS patient-intake API
 
-**Primary framework:** CMMC Level 2 (NIST SP 800-171 Rev. 2)  
-**Cross-walk:** HIPAA Security Rule | SOC 2 Trust Services Criteria  
-**Closes:** All 8 gaps in `GAPS.md`
+This is my capstone for the Certified GRC Engineer: Practitioner (CGE-P) certificate from the GRC Engineering Club. The club's [starter](https://github.com/GRCEngClub/cgep-app-starter) is a small patient-intake API on AWS (API Gateway, Lambda, DynamoDB, S3) for a fictional telehealth company, shipped with [eight deliberate compliance gaps](GAPS.md). I worked all eight in Terraform, then built the checks that stop the most serious ones from coming back.
 
-See [`WRITEUP.md`](WRITEUP.md) for full design decisions, gap mapping, and trade-offs.
+**What I built**
+
+- **Fixes in Terraform:** customer-managed KMS keys, TLS-only bucket access, versioning, a private VPC for the Lambda, least-privilege IAM, CloudTrail, API logging and throttling.
+- **Policy as code:** five Rego policies with 17 unit tests. The pipeline runs the policies against every Terraform plan, and a failure stops the run before anything is applied.
+- **Signed evidence:** each run on `main` signed its plan and test results with Cosign and stored them in S3 under Object Lock.
+- **Control mapping:** an OSCAL component for NIST SP 800-171 Rev. 2 (CMMC Level 2), with HIPAA and SOC 2 crosswalks.
+
+**See it work**
+
+- [A passing run on `main`](https://github.com/joseruiz1571/cgep-capstone/actions/runs/26553696377): plan, policy check, apply, sign, upload.
+- [A pull request that fails on purpose](https://github.com/joseruiz1571/cgep-capstone/pull/1): it puts the wildcard IAM permissions back, and the gate fails.
+- On your own machine, with no AWS account: `opa test ./policies -v` returns `PASS: 17/17`.
+
+**What is still open.** The web application firewall (part of GAP-08) is defined but not attached, because AWS WAF does not support API Gateway HTTP APIs. Lambda reserved concurrency (part of GAP-06) is not set, because the sandbox account's limit is too low. Both are explained in [WRITEUP.md](WRITEUP.md).
+
+**What is mine.** `terraform/governance.tf`, `terraform/hardening_override.tf`, `terraform/backend.tf`, `policies/`, `.github/workflows/grc-gate.yml`, `oscal/` and `WRITEUP.md`. The starter's `main.tf`, `variables.tf` and `outputs.tf` are unmodified.
 
 ---
 
-## Grader verification
+## Verify it yourself
+
+Step 1 runs on any machine with OPA installed. Steps 2 to 5 need your own AWS account and your own state bucket in `terraform/backend.tf`.
 
 ### 1. OPA policy tests (17/17)
 
@@ -93,14 +108,10 @@ aws s3api head-object \
 
 Expected: `GOVERNANCE` mode, retain-until date approximately 1 year from the pipeline run.
 
-### 6. Pipeline history (green + red)
+### 6. Pipeline history
 
-Green PR (all 5 steps pass): the commit that landed all four layers on `main`.  
-Red PR (blocked at Step 2): branch `demo/red-pr-policy-gate-failure` — IAM wildcards trigger `ACME-IAM-001`.
-
-```bash
-gh run list --limit 10
-```
+- Passing: [the run on `main`](https://github.com/joseruiz1571/cgep-capstone/actions/runs/26553696377).
+- Failing on purpose: [pull request 1](https://github.com/joseruiz1571/cgep-capstone/pull/1), which restores the IAM wildcards that policy `ACME-IAM-001` denies.
 
 ---
 

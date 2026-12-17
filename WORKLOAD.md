@@ -1,5 +1,7 @@
 # What the workload does
 
+> From the [course starter](https://github.com/GRCEngClub/cgep-app-starter), kept as written. My response is in [WRITEUP.md](WRITEUP.md).
+
 Acme Health is a fictional 50-person telehealth company. Patients submit intake forms before their first visit. The data they submit is PHI under HIPAA. Acme also wants to attest SOC 2 Type II for enterprise customers and is exploring CMMC Level 2 for federal pilots.
 
 This starter is the simplest version of that workload that still exercises every layer of cloud you'd actually govern.

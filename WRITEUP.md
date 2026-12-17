@@ -24,7 +24,7 @@ The main downside of choosing CMMC: the 800-171 catalog describes CUI in a DoD c
 
 ## 2. Gap Remediation
 
-Every gap from `GAPS.md` is closed. The table below maps each gap to the layer that closes it and the control ID that drives the requirement.
+Every gap from `GAPS.md` is addressed in Terraform. Two have a part still open: the WAF in GAP-08 is defined but not attached (section 3), and reserved concurrency in GAP-06 is not set (section 7). The table below maps each gap to the layer that closes it and the control ID that drives the requirement.
 
 | Gap | Root Cause | Layer | Primary CMMC Control |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Every gap from `GAPS.md` is closed. The table below maps each gap to the layer t
 
 ### How the layers interact
 
-For the gaps I considered most material—GAP-01, GAP-02, GAP-03, GAP-07—I used both Terraform and OPA. Terraform closes the gap in the current deployment; OPA blocks it from returning. A developer who accidentally reverts SSE-KMS to AES256 on any future PR will see the Conftest step fail with the specific control ID in the error message before the change can merge. The other gaps (GAP-04, GAP-05, GAP-06, GAP-08) are addressed in Terraform and tracked in OSCAL, with the rationale that those specific configurations are harder to re-introduce accidentally—a developer would have to actively remove VPC config or the DLQ block—whereas encryption algorithm and IAM wildcards are the kind of thing that slips back in during a refactor.
+For the gaps I considered most material—GAP-01, GAP-02, GAP-03, GAP-07—I used both Terraform and OPA. Terraform closes the gap in the current deployment; OPA blocks it from returning. A developer who accidentally reverts SSE-KMS to AES256 on any future PR will see the Conftest step fail with the specific control ID in the error message before the change can be applied. The other gaps (GAP-04, GAP-05, GAP-06, GAP-08) are addressed in Terraform and tracked in OSCAL, with the rationale that those specific configurations are harder to re-introduce accidentally—a developer would have to actively remove VPC config or the DLQ block—whereas encryption algorithm and IAM wildcards are the kind of thing that slips back in during a refactor.
 
 GAP-04 (versioning) is not covered by an OPA policy. The five policies I wrote cover the highest-blast-radius gaps first. If I had a sixth policy, versioning would be next.
 
@@ -69,7 +69,7 @@ A cleaner architecture separates the evidence vault into its own AWS account so 
 
 ### WAF association limitation
 
-`aws_wafv2_web_acl.intake` is provisioned and ready. Terraform currently cannot associate a WAFv2 WebACL with an HTTP API v2 stage because the stage ARN as returned by the provider omits the account ID, and the WAFv2 association endpoint requires the full ARN. The WAF is deployed; the association would need to be done via the console or through an ALB/CloudFront layer in front of the API. I noted this as a known limitation in the runbook. Rate limiting and throttling at the API Gateway stage (50 req/s sustained, burst 100) provide the immediate control while the WAF association is pending.
+`aws_wafv2_web_acl.intake` is defined but protects nothing yet. [AWS WAF integrates with API Gateway REST APIs, not HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html), and the starter uses an HTTP API. Closing this part of GAP-08 means moving to a REST API or putting CloudFront or a load balancer in front. Until then, throttling at the API Gateway stage (50 requests per second sustained, burst 100) is the control in place. (Corrected 2026-12-17: an earlier version blamed the Terraform provider.)
 
 ### IAM scope decision
 
@@ -109,7 +109,7 @@ The green PR is the main commit that landed all four layers. The red PR is `demo
 [AC.L2-3.1.5 | GAP-07] IAM role policy 'aws_iam_role_policy.lambda_inline' contains wildcard action 's3:*'
 ```
 
-Steps 3 through 5 are never reached. The PR is blocked. That is what "fails closed" means in practice.
+Steps 3 through 5 are never reached. The check fails and nothing is applied. That is what "fails closed" means in practice.
 
 ---
 
@@ -161,6 +161,6 @@ One honest gap in the OSCAL: the `links[].href` for evidence points to a generic
 
 ## 8. Closing Reflection
 
-The capstone made one thing concrete that is easy to abstract away in coursework: the hardest part of GRC engineering is not writing the Rego or wiring the pipeline. It is the discipline to stop when the scope is right-sized. Every time I was tempted to add another AWS service "for completeness," the question was whether it added to the evidence chain or just to the resource count. The WAF is a good example—it is deployed, it is documented, the limitation is honest. Adding an ALB to work around the WAF association bug would have been gold-plating that made the submission harder to grade and the system harder to explain.
+The capstone made one thing concrete that is easy to abstract away in coursework: the hardest part of GRC engineering is not writing the Rego or wiring the pipeline. It is the discipline to stop when the scope is right-sized. Every time I was tempted to add another AWS service "for completeness," the question was whether it added to the evidence chain or just to the resource count. The WAF is a good example—it is deployed, it is documented, the limitation is honest. Adding an ALB to work around the missing WAF support for HTTP APIs would have been gold-plating that made the submission harder to grade and the system harder to explain.
 
 The thing I am most satisfied with is the Conftest `--all-namespaces` flag. It is a single flag that is completely invisible in the happy path, and completely catastrophic in its absence—a false green on every policy run. Finding it, understanding why it mattered, and documenting it in the runbook is exactly the kind of operational knowledge that separates a working compliance pipeline from one that only looks like it works.
